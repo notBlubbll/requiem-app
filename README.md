@@ -7,7 +7,7 @@ An unofficial Discord client written in Rust, rendered with Skia.
 > **Disclaimer:** Requiem is an independent project. It is not affiliated with, endorsed by, or sponsored by Discord. Third-party clients can violate Discord's Terms of Service, and using one is at your own risk.
 
 > [!NOTE]
-> **This fork runs against Spacebar.** It ships a built-in Spacebar instance, token sign-in, and the wire/build fixes needed for Spacebar-compatible servers. See [SPACEBAR.md](SPACEBAR.md) for the build and run guide, verified state and known issues.
+> **This fork runs against Spacebar.** It ships a built-in Spacebar instance, token sign-in, and the wire/build fixes needed for Spacebar-compatible servers. See [BUILDING.md](BUILDING.md) for the Windows build chain and [SPACEBAR.md](SPACEBAR.md) for the Spacebar changes, verified state and known issues.
 
 <p align="center">
   <img src="assets/screenshots/chat.png" alt="Requiem showing a server channel with threads, embeds and the member list" width="32%">

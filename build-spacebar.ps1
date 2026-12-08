@@ -21,12 +21,13 @@
 [CmdletBinding()]
 param(
     [string]$FfmpegDir = $env:FFMPEG_DIR,
+    [string]$TargetDir = (Join-Path $PSScriptRoot "target"),
     [string]$DistDir = (Join-Path $PSScriptRoot "dist")
 )
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-$targetDir = Join-Path $root "target"
+$targetDir = $TargetDir
 $verbose = Join-Path $env:TEMP "requiem-build-spacebar-verbose.log"
 
 function Find-VcVars {
@@ -52,6 +53,9 @@ if (-not (Test-Path (Join-Path $root "vendor\ASIOSDK\common\asio.h"))) { throw "
 $vcvars = Find-VcVars
 New-Item -ItemType Directory -Force $DistDir | Out-Null
 
+# Make sure the bin is recompiled so its rustc command is in the verbose log.
+(Get-Item (Join-Path $root "crates\requiem\src\main.rs")).LastWriteTime = Get-Date
+
 # 1) Build the libraries and record rustc commands.
 $buildBat = Join-Path $env:TEMP "requiem-build-spacebar-cargo.bat"
 $buildBatContent = @"
@@ -63,7 +67,7 @@ set "CARGO_INCREMENTAL=0"
 set "FFMPEG_DIR=$FfmpegDir"
 set "RUSTC_WRAPPER="
 cd /d "$root"
-cargo build -p requiem -v > "$verbose"
+cargo build -p requiem -v > "$verbose" 2>&1
 exit /b %ERRORLEVEL%
 "@
 Set-Content -Path $buildBat -Value $buildBatContent -Encoding ASCII
@@ -106,7 +110,8 @@ if (-not (Test-Path $exe)) { throw "link reported success but $exe is missing" }
 
 # 3) FFmpeg DLLs must sit next to the exe.
 Get-ChildItem (Join-Path $targetDir "debug") -Filter *.dll -ErrorAction SilentlyContinue | ForEach-Object {
-    try { Copy-Item $_.FullName $DistDir -Force } catch { Write-Warning "could not copy $($_.Name) (is Requiem running?)" }
+    $dll = $_
+    try { Copy-Item $dll.FullName $DistDir -Force } catch { Write-Warning "could not copy $($dll.Name) (is Requiem running?)" }
 }
 
 $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
