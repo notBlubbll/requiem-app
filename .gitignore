@@ -25,3 +25,7 @@ crates/requiem-core/assets/emoji-packs/*.pack
 /dist/
 /.requiem-data/
 *.log
+
+# Linker symbols emitted next to the binary
+symbols.exe
+symbols.lib
